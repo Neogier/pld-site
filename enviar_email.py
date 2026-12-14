@@ -23,13 +23,38 @@ import json
 import os
 import smtplib
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from PIL import Image, ImageDraw, ImageFont
 
 from validacao import problemas_do_dia
+
+
+try:
+    FUSO_BRASILIA = ZoneInfo("America/Sao_Paulo")
+except ZoneInfoNotFoundError:
+    # Windows sem tzdata: mesma regra do coletor para o Brasil atual (sem DST).
+    FUSO_BRASILIA = timezone(timedelta(hours=-3))
+
+
+def datas_esperadas(agora=None):
+    """Uma referência por execução; aceita relógio consciente de fuso injetado."""
+    instante = agora if agora is not None else datetime.now(timezone.utc)
+    if instante.utcoffset() is None:
+        raise ValueError("O relógio deve informar o fuso horário.")
+    hoje = instante.astimezone(FUSO_BRASILIA).date()
+    return {chave: (hoje + timedelta(days=delta)).isoformat()
+            for chave, delta in (("ontem", -1), ("hoje", 0), ("amanha", 1))}
+
+
+def problemas_no_contexto(bloco, data_esperada):
+    problemas = problemas_do_dia(bloco)
+    if isinstance(bloco, dict) and bloco.get("data_iso") != data_esperada:
+        problemas.append(f"data incompatível com a chave (esperado {data_esperada} em Brasília)")
+    return problemas
 
 
 ARQUIVO_DADOS = Path("dados.json")
@@ -279,11 +304,13 @@ def ler_config_email():
     return remetente, senha, destinatarios
 
 
-def publicar_imagens(dados):
+def publicar_imagens(dados, *, datas=None):
     """Gera a imagem de cada dia completo e válido para o site.
 
     Dia incompleto ou inválido mantém a imagem e a info anteriores.
     """
+    if datas is None:
+        datas = datas_esperadas()
     try:
         info = json.loads(ARQUIVO_IMAGENS_INFO.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -291,7 +318,7 @@ def publicar_imagens(dados):
 
     for chave, (arquivo, rotulo) in IMAGENS.items():
         bloco = dados.get(chave, {})
-        if problemas_do_dia(bloco):
+        if problemas_no_contexto(bloco, datas[chave]):
             continue
         gerar_imagem(bloco, arquivo, rotulo=rotulo)
         info[chave] = {"data_iso": bloco["data_iso"], "data_br": bloco["data_br"], "arquivo": arquivo.name}
@@ -299,8 +326,10 @@ def publicar_imagens(dados):
     ARQUIVO_IMAGENS_INFO.write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def enviar_teste(hoje):
-    problemas = problemas_do_dia(hoje)
+def enviar_teste(hoje, *, data_esperada=None):
+    if data_esperada is None:
+        data_esperada = datas_esperadas()["hoje"]
+    problemas = problemas_no_contexto(hoje, data_esperada)
     if problemas:
         print(f"BLOQUEADO: PLD de teste inválido ({'; '.join(problemas)}). E-mail não enviado.")
         return
@@ -316,7 +345,8 @@ def enviar_teste(hoje):
     print(f"E-mail de TESTE ({hoje['data_br']}) enviado para {len(destinatarios)} destinatário(s).")
 
 
-def main():
+def main(agora=None):
+    datas = datas_esperadas(agora)
     so_imagem = "--so-imagem" in sys.argv
     forcar = os.environ.get("FORCAR_ENVIO", "").strip().lower() == "true"
     teste = os.environ.get("EMAIL_TESTE", "").strip().lower() == "true"
@@ -325,12 +355,12 @@ def main():
     amanha = dados.get("amanha", {})
 
     if teste:
-        enviar_teste(dados.get("hoje", {}))
+        enviar_teste(dados.get("hoje", {}), data_esperada=datas["hoje"])
         return
 
     # Publica as imagens antes de tudo: o bot do WhatsApp depende delas mesmo
     # que o e-mail ja tenha saido ou nao esteja configurado.
-    publicar_imagens(dados)
+    publicar_imagens(dados, datas=datas)
 
     if so_imagem:
         print(f"Imagens geradas: {[str(arquivo) for arquivo, _ in IMAGENS.values() if arquivo.exists()]}")
@@ -338,7 +368,7 @@ def main():
 
     imagem = IMAGENS["amanha"][0]
 
-    problemas = problemas_do_dia(amanha)
+    problemas = problemas_no_contexto(amanha, datas["amanha"])
     if problemas:
         print(f"BLOQUEADO: PLD do próximo dia possivelmente errado ({'; '.join(problemas)}). "
               f"E-mail não enviado; aguardando correção.")

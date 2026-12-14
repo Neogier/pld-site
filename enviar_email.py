@@ -354,7 +354,8 @@ def main(agora=None):
     dados = json.loads(ARQUIVO_DADOS.read_text(encoding="utf-8"))
     amanha = dados.get("amanha", {})
 
-    if teste:
+    # A opção explícita de somente imagem nunca pode abrir transporte SMTP.
+    if teste and not so_imagem:
         enviar_teste(dados.get("hoje", {}), data_esperada=datas["hoje"])
         return
 

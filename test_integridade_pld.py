@@ -8,13 +8,20 @@ import socket
 import tempfile
 import unittest
 from contextlib import ExitStack, redirect_stdout
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import atualizar_dados
 import enviar_email
 from validacao import problemas_do_dia
+
+
+class RelogioFixo(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        instante = datetime(2026, 12, 14, 15, tzinfo=timezone.utc)
+        return instante.astimezone(tz) if tz else instante.replace(tzinfo=None)
 
 
 def dia_completo():
@@ -88,7 +95,14 @@ class IntegridadePLD(unittest.TestCase):
             imagens = {chave: (raiz / f"{chave}.png", rotulo)
                        for chave, (_, rotulo) in enviar_email.IMAGENS.items()}
             # Todos os dias passam pelo caminho real de publicação de imagens.
-            dados.write_text(json.dumps(dict.fromkeys(imagens, bloco)), encoding="utf-8")
+            dias = {}
+            for chave, deslocamento in (("ontem", -1), ("hoje", 0), ("amanha", 1)):
+                dia = copy.deepcopy(bloco)
+                if dia.get("data_iso") == "2026-12-15" and dia.get("data_br") == "15/12/2026":
+                    data = datetime(2026, 12, 14) + timedelta(days=deslocamento)
+                    dia.update(data_iso=data.strftime("%Y-%m-%d"), data_br=data.strftime("%d/%m/%Y"))
+                dias[chave] = dia
+            dados.write_text(json.dumps(dias), encoding="utf-8")
             controle.write_text(json.dumps(estado or {}), encoding="utf-8")
             antes = controle.read_bytes()
             stack.enter_context(patch.dict(os.environ, {
@@ -106,6 +120,10 @@ class IntegridadePLD(unittest.TestCase):
                                       (["--so-imagem"] if modo == "imagem" else [])))
             stack.enter_context(patch.object(socket, "create_connection", side_effect=AssertionError("rede proibida")))
             stack.enter_context(patch.object(socket.socket, "connect", side_effect=AssertionError("rede proibida")))
+            stack.enter_context(patch.object(socket.socket, "connect_ex", side_effect=AssertionError("rede proibida")))
+            stack.enter_context(patch.object(atualizar_dados.requests, "Session",
+                                             side_effect=AssertionError("coleta proibida")))
+            stack.enter_context(patch.object(enviar_email, "datetime", RelogioFixo))
             transporte = MagicMock()
             smtp = stack.enter_context(patch.object(enviar_email.smtplib, "SMTP_SSL", return_value=transporte))
             with redirect_stdout(io.StringIO()) as saida:

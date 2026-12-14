@@ -9,6 +9,8 @@ em limites_pld.json. Sem ele, vale o último ano cadastrado, com um aviso.
 """
 
 import json
+import math
+from datetime import date
 from pathlib import Path
 
 ARQUIVO_LIMITES = Path(__file__).with_name("limites_pld.json")
@@ -31,20 +33,46 @@ def limites_do_ano(ano):
 
 
 def problemas_do_dia(bloco):
-    """Lista de problemas do dia (vazia = tudo dentro dos limites)."""
-    limites = limites_do_ano(int(bloco["data_iso"][:4]))
-    valores = [linha.get(s) for linha in bloco.get("linhas", []) for s in SUBMERCADOS]
-    numeros = [v for v in valores if isinstance(v, (int, float))]
+    """Confere o bloco produzido: 24 horas (0..23), três valores por hora."""
+    if not isinstance(bloco, dict):
+        return ["bloco do dia inválido"]
+    try:
+        data = date.fromisoformat(bloco.get("data_iso"))
+    except (TypeError, ValueError):
+        return ["data_iso inválida ou ausente"]
+
+    problemas = []
+    if bloco["data_iso"] != data.isoformat() or bloco.get("data_br") != data.strftime("%d/%m/%Y"):
+        problemas.append("datas do dia inconsistentes")
+    # O produtor conta registros brutos; repetições na origem podem elevar esse
+    # contador. A integridade dos 72 slots é conferida na matriz, abaixo.
+    total = bloco.get("total_registros")
+    if type(total) is not int or total < 24 * len(SUBMERCADOS):
+        problemas.append("total_registros incompleto ou inválido")
+
+    linhas = bloco.get("linhas")
+    if not isinstance(linhas, list) or not linhas:
+        return problemas + ["linhas do dia vazias ou inválidas"]
+    if any(not isinstance(linha, dict) for linha in linhas):
+        return problemas + ["estrutura de linha inválida"]
+    horas = [linha.get("Hora") for linha in linhas]
+    if (len(horas) != 24 or any(type(hora) is not int for hora in horas)
+            or set(horas) != set(range(24))):
+        problemas.append("horas inválidas, repetidas ou ausentes (esperado 0 a 23)")
+
+    limites = limites_do_ano(data.year)
+    valores = [linha.get(s) for linha in linhas for s in SUBMERCADOS]
+    numeros = [v for v in valores if type(v) in (int, float)
+               and (not isinstance(v, float) or math.isfinite(v))]
     abaixo = [v for v in numeros if v < limites["minimo"] - TOLERANCIA]
     acima = [v for v in numeros if v > limites["maximo_horario"] + TOLERANCIA]
     faltando = len(valores) - len(numeros)
 
-    problemas = []
     if abaixo:
         problemas.append(f"valores abaixo do mínimo da ANEEL ({reais(min(abaixo))}; mínimo {reais(limites['minimo'])})")
     if acima:
         problemas.append(f"valores acima do máximo da ANEEL ({reais(max(acima))}; máximo "
                          f"{reais(limites['maximo_horario'])})")
     if faltando:
-        problemas.append(f"{faltando} valor(es) faltando")
+        problemas.append(f"{faltando} valor(es) faltando, inválido(s) ou não finito(s)")
     return problemas

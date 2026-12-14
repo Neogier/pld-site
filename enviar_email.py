@@ -280,10 +280,9 @@ def ler_config_email():
 
 
 def publicar_imagens(dados):
-    """Gera a imagem de cada dia completo (ontem, hoje, amanha) para o site.
+    """Gera a imagem de cada dia completo e válido para o site.
 
-    Dia incompleto mantem a imagem e a info anteriores, para o bot nunca
-    receber uma tabela pela metade.
+    Dia incompleto ou inválido mantém a imagem e a info anteriores.
     """
     try:
         info = json.loads(ARQUIVO_IMAGENS_INFO.read_text(encoding="utf-8"))
@@ -292,7 +291,7 @@ def publicar_imagens(dados):
 
     for chave, (arquivo, rotulo) in IMAGENS.items():
         bloco = dados.get(chave, {})
-        if bloco.get("total_registros", 0) < REGISTROS_DIA_COMPLETO:
+        if problemas_do_dia(bloco):
             continue
         gerar_imagem(bloco, arquivo, rotulo=rotulo)
         info[chave] = {"data_iso": bloco["data_iso"], "data_br": bloco["data_br"], "arquivo": arquivo.name}
@@ -301,6 +300,11 @@ def publicar_imagens(dados):
 
 
 def enviar_teste(hoje):
+    problemas = problemas_do_dia(hoje)
+    if problemas:
+        print(f"BLOQUEADO: PLD de teste inválido ({'; '.join(problemas)}). E-mail não enviado.")
+        return
+
     config = ler_config_email()
     if config is None:
         sys.exit(1)
@@ -332,15 +336,11 @@ def main():
         print(f"Imagens geradas: {[str(arquivo) for arquivo, _ in IMAGENS.values() if arquivo.exists()]}")
         return
 
-    if amanha.get("total_registros", 0) < REGISTROS_DIA_COMPLETO:
-        print(f"Próximo dia ({amanha.get('data_br')}) ainda incompleto: {amanha.get('total_registros', 0)} registro(s).")
-        return
-
     imagem = IMAGENS["amanha"][0]
 
     problemas = problemas_do_dia(amanha)
     if problemas:
-        print(f"BLOQUEADO: PLD de {amanha['data_br']} possivelmente errado ({'; '.join(problemas)}). "
+        print(f"BLOQUEADO: PLD do próximo dia possivelmente errado ({'; '.join(problemas)}). "
               f"E-mail não enviado; aguardando correção.")
         return
 

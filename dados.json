@@ -1,163 +1,11 @@
 {
-  "atualizado_em": "2026-12-31T01:55:24Z",
+  "atualizado_em": "2027-01-01T02:06:51Z",
   "fonte": {
     "base_url": "https://dadosabertos.ccee.org.br/api/3/action/datastore_search",
     "resource_id": "3f279d6b-1069-42f7-9b0a-217b084729c4",
     "limite": 500
   },
   "ontem": {
-    "data_iso": "2026-12-29",
-    "data_br": "29/12/2026",
-    "resource_id": "3f279d6b-1069-42f7-9b0a-217b084729c4",
-    "total_registros": 72,
-    "linhas": [
-      {
-        "Hora": 0,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 1,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 2,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 3,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 4,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 5,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 6,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 7,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 8,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 9,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 10,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 11,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 12,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 13,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 14,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 15,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 16,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 17,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 18,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 19,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 20,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 21,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 22,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      },
-      {
-        "Hora": 23,
-        "NORDESTE": 57.31,
-        "SUDESTE": 57.31,
-        "SUL": 57.31
-      }
-    ]
-  },
-  "hoje": {
     "data_iso": "2026-12-30",
     "data_br": "30/12/2026",
     "resource_id": "3f279d6b-1069-42f7-9b0a-217b084729c4",
@@ -309,7 +157,7 @@
       }
     ]
   },
-  "amanha": {
+  "hoje": {
     "data_iso": "2026-12-31",
     "data_br": "31/12/2026",
     "resource_id": "3f279d6b-1069-42f7-9b0a-217b084729c4",
@@ -458,6 +306,158 @@
         "NORDESTE": 57.31,
         "SUDESTE": 57.31,
         "SUL": 57.31
+      }
+    ]
+  },
+  "amanha": {
+    "data_iso": "2027-01-01",
+    "data_br": "01/01/2027",
+    "resource_id": "4824812a-8b78-45a9-9cdd-c889cedb19c1",
+    "total_registros": 72,
+    "linhas": [
+      {
+        "Hora": 0,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 1,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 2,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 3,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 4,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 5,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 6,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 7,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 8,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 9,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 10,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 11,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 12,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 13,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 14,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 15,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 16,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 17,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 18,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 19,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 20,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 21,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 22,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
+      },
+      {
+        "Hora": 23,
+        "NORDESTE": 46.32,
+        "SUDESTE": 46.32,
+        "SUL": 46.32
       }
     ]
   }
